@@ -137,6 +137,19 @@
   }
   #toast[hidden] { display: none; }
 </style>
+<script>
+(function () {
+  function show(msg) {
+    var d = document.createElement('div');
+    d.style.cssText = 'margin:12px 16px;padding:12px;border-radius:8px;background:#FBE3E1;color:#B3261E;font:14px sans-serif;word-break:break-word';
+    d.textContent = 'Error: ' + msg;
+    var add = function () { document.body.insertBefore(d, document.body.firstChild); };
+    if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  }
+  window.addEventListener('error', function (e) { show(e.message + ' (line ' + e.lineno + ')'); });
+  window.addEventListener('unhandledrejection', function (e) { show(String(e.reason && e.reason.message || e.reason)); });
+})();
+</script>
 </head>
 <body>
 <header>
@@ -216,7 +229,16 @@
 
   var cap = window.Capacitor;
   var native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
-  var LN = native ? cap.registerPlugin('LocalNotifications') : null;
+  var LN = null;
+  var pluginError = '';
+  if (native) {
+    try {
+      LN = (cap.Plugins && cap.Plugins.LocalNotifications) || cap.registerPlugin('LocalNotifications');
+    } catch (e) {
+      LN = null;
+      pluginError = String(e && e.message || e);
+    }
+  }
 
   var state = load();
   var editingId = null;
@@ -369,6 +391,11 @@
 
   async function initNotifications() {
     var banner = $('banner');
+    if (native && !LN) {
+      banner.hidden = false;
+      banner.textContent = 'Reminders are unavailable: ' + (pluginError || 'notification plugin not found') + '.';
+      return;
+    }
     if (!native) {
       banner.hidden = false;
       banner.textContent = 'Reminders only work in the installed Android app.';
