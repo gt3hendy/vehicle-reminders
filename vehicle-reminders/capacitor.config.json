@@ -1,0 +1,11 @@
+{
+  "appId": "com.vehiclereminders.app",
+  "appName": "Vehicle Reminders",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_vehicle",
+      "iconColor": "#2B4A6F"
+    }
+  }
+}
